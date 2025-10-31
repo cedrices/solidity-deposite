@@ -99,7 +99,7 @@ contract Stake is Initializable,OwnableUpgradeable,UUPSUpgradeable {
     }
 
     // 授权升级
-    function _authorizeUpgrade(address newImplementation) internal override onlyOwner{
+    function _authorizeUpgrade(address) internal override onlyOwner{
         require(admin == msg.sender,"Not authorized");
     }
 

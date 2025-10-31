@@ -5,8 +5,13 @@ describe("Stake test js", function () {
     let metaNodeAddress,stakeAddress ;   
     let metaNodeContract,stakeContract;
     let deployer,user1;
+    const provider = ethers.provider;
     it("should deploy the contract", async function () {
          [deployer,user1] = await ethers.getSigners();
+        // 获取当前区块时间
+        let block1 = await provider.getBlock("latest");
+        console.log("Block 1 timestamp:", block1.timestamp);
+
 
          //部署奖励代币
          const MetaNode = await ethers.getContractFactory("MetaNode");
@@ -26,7 +31,7 @@ describe("Stake test js", function () {
             ethers.ZeroAddress,
             100,
             50,
-            100
+            20
         );
     });
     it("should stake", async function () {
@@ -51,13 +56,25 @@ describe("Stake test js", function () {
         //取消质押
         const tx = await stakeContract.connect(user1).unstake(0, ethers.parseEther("1"));
         console.log("Unstake transaction hash:", tx.hash);
+          // 获取当前区块时间
+        let block1 = await provider.getBlock("latest");
+        console.log("Block 2 timestamp:", block1.timestamp);
     });
     it("should withdraw", async function () {
+         for (let i = 0; i < 50; i++) {
+            // 发起一笔交易，强制生成新区块
+            const [owner] = await ethers.getSigners();
+            const tx = await owner.sendTransaction({ to: owner.address, value: 1 });
+            await tx.wait();
+        }
         //提现
         //等待60秒，确保解锁时间到达
         setTimeout(async () => {
+            // 获取当前区块时间
+            let block1 = await provider.getBlock("latest");
+            console.log("Block 3 timestamp:", block1.timestamp);
             const tx = await stakeContract.connect(user1).withdraw(0);
             console.log("Withdraw transaction hash:", tx.hash);
-        }, 60000);
+        }, 30000);
     });
 });
